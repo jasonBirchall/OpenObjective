@@ -6,6 +6,11 @@ __pycache__/
 # C extensions
 *.so
 
+SECURITY_REVIEW.md
+SPEC.md
+PLAN.md
+CLAUDE.md
+.claude
 # Distribution / packaging
 .Python
 build/
