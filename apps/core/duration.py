@@ -53,25 +53,28 @@ def parse_duration(value: str) -> timedelta:
     """Parse ``value`` as a duration. Return a :class:`~datetime.timedelta`.
 
     Raises :class:`~apps.core.exceptions.InvalidDurationError` if
-    ``value`` is not a recognised form.
+    ``value`` is not a recognised form. Surrounding whitespace is
+    rejected — TOML-quoted values must contain only the duration text.
+
+    Returns a timedelta; positive-duration constraints are enforced at
+    the model layer (PR-05).
     """
     if not isinstance(value, str):
         raise InvalidDurationError("Duration must be a string.")
-    text = value.strip()
-    if not text:
+    if not value:
         raise InvalidDurationError("Duration must not be empty.")
 
-    compact = _COMPACT_PATTERN.match(text)
+    compact = _COMPACT_PATTERN.match(value)
     if compact:
         amount = int(compact.group(1))
         kw = _COMPACT_UNIT_TO_KW[compact.group(2)]
         return timedelta(**{kw: amount})
 
-    weeks = _ISO_WEEKS_PATTERN.match(text)
+    weeks = _ISO_WEEKS_PATTERN.match(value)
     if weeks:
         return timedelta(weeks=int(weeks.group(1)))
 
-    iso = _ISO_GENERAL_PATTERN.match(text)
+    iso = _ISO_GENERAL_PATTERN.match(value)
     if iso:
         days, hours, minutes, seconds = iso.group(1, 2, 3, 4)
         return timedelta(

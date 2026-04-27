@@ -25,6 +25,11 @@ class ErrorEnvelope:
     message: str
     details: Mapping[str, Any] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        # Defensively copy at construction so a caller mutating the
+        # original mapping cannot retroactively change a rendered envelope.
+        object.__setattr__(self, "details", dict(self.details))
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "error": {

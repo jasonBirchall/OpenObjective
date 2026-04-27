@@ -41,7 +41,10 @@ ALL_APPS: frozenset[str] = frozenset(ALLOWED_IMPORTS)
 def _iter_py_files(root: Path) -> Iterable[Path]:
     for path in root.rglob("*.py"):
         relative = path.relative_to(root).parts
-        if any(part in {"__pycache__", "migrations"} for part in relative):
+        # Skip __pycache__, migrations, and tests. Tests legitimately
+        # reach across app boundaries to assemble integration scenarios;
+        # the import DAG governs production code only.
+        if any(part in {"__pycache__", "migrations", "tests"} for part in relative):
             continue
         # Skip files directly under apps/ (e.g. apps/__init__.py); they
         # aren't owned by any single app.
