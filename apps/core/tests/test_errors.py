@@ -38,6 +38,13 @@ class DescribeErrorEnvelope:
         rendered["error"]["details"]["k"] = "mutated"  # type: ignore[index]
         assert original == {"k": "v"}
 
+    def it_defensively_copies_details_at_construction(self) -> None:
+        original: dict[str, object] = {"k": "v"}
+        env = ErrorEnvelope(code="x", message="y", details=original)
+        original["k"] = "mutated"
+        original["new"] = "leak"
+        assert env.to_dict()["error"]["details"] == {"k": "v"}
+
     def it_is_frozen(self) -> None:
         env = ErrorEnvelope(code="x", message="y")
         with pytest.raises(dataclasses.FrozenInstanceError):

@@ -100,9 +100,17 @@ class DescribeParseDurationInvalidInput:
         with pytest.raises(InvalidDurationError):
             parse_duration("   ")
 
-    def it_strips_surrounding_whitespace(self) -> None:
-        assert parse_duration("  60s  ") == timedelta(seconds=60)
-        assert parse_duration("\tP7D\n") == timedelta(days=7)
+    def it_rejects_surrounding_whitespace(self) -> None:
+        # Consistent with the rejection of internal whitespace (e.g. "P 7D"):
+        # TOML-quoted values must contain only the duration text.
+        with pytest.raises(InvalidDurationError):
+            parse_duration("  60s  ")
+        with pytest.raises(InvalidDurationError):
+            parse_duration("\tP7D\n")
+        with pytest.raises(InvalidDurationError):
+            parse_duration("60s ")
+        with pytest.raises(InvalidDurationError):
+            parse_duration(" P7D")
 
     def it_rejects_garbage(self) -> None:
         with pytest.raises(InvalidDurationError):
